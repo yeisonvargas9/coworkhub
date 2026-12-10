@@ -1,2 +1,5 @@
-# coworkhub
-🏢 CoWorkHub — coworking management platform built with Java 21, Spring Boot &amp; MySQL. Smart room booking with conflict prevention, monthly hours tracking, cancellation fees, JWT role-based security (Admin / Receptionist / Member) and Swagger-documented REST API. *** java spring-boot rest-api mysql jwt swagger spring-security jpa hibernate coworking
+# 🏢 CoWorkHub
+
+> Coworking management system: members, rooms, membership plans and bookings — with zero double-bookings.
+
+![Java](https://img.shields.io/badge/Java-21-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-brightgreen) ![MySQL](https://img.shields.io/badge/MySQL-8-blue)
