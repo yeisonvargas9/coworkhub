@@ -2,80 +2,21 @@ package com.coworkhub.coworkhub.service;
 
 import com.coworkhub.coworkhub.dto.MembershipPlanRequest;
 import com.coworkhub.coworkhub.dto.MembershipPlanResponse;
-import com.coworkhub.coworkhub.entity.MembershipPlan;
-import com.coworkhub.coworkhub.exception.BusinessException;
-import com.coworkhub.coworkhub.exception.ResourceNotFoundException;
-import com.coworkhub.coworkhub.repository.MemberRepository;
-import com.coworkhub.coworkhub.repository.MembershipPlanRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 
+/** Contrato de la logica de negocio de MembershipPlan. La implementacion esta en service.impl. */
+public interface MembershipPlanService {
+
 /** Logica de negocio de los planes de membresia (RF-01). */
-@Service
-public class MembershipPlanService {
+    List<MembershipPlanResponse> findAll();
 
-    private final MembershipPlanRepository planRepository;
-    private final MemberRepository memberRepository;
-
-    public MembershipPlanService(MembershipPlanRepository planRepository, MemberRepository memberRepository) {
-        this.planRepository = planRepository;
-        this.memberRepository = memberRepository;
-    }
-
-    @Transactional(readOnly = true)
-    public List<MembershipPlanResponse> findAll() {
-        return planRepository.findAll().stream().map(MembershipPlanResponse::from).toList();
-    }
-
-    @Transactional(readOnly = true)
-    public MembershipPlanResponse findById(Long id) {
-        return MembershipPlanResponse.from(getOrThrow(id));
-    }
+    MembershipPlanResponse findById(Long id);
 
     /** RN-11: el nombre del plan es unico. */
-    @Transactional
-    public MembershipPlanResponse create(MembershipPlanRequest request) {
-        String name = request.name().trim();
-        if (planRepository.existsByNameIgnoreCase(name)) {
-            throw new BusinessException("RN-11", "Ya existe un plan con ese nombre");
-        }
-        MembershipPlan plan = new MembershipPlan();
-        apply(plan, name, request);
-        return MembershipPlanResponse.from(planRepository.save(plan));
-    }
+    MembershipPlanResponse create(MembershipPlanRequest request);
 
-    @Transactional
-    public MembershipPlanResponse update(Long id, MembershipPlanRequest request) {
-        MembershipPlan plan = getOrThrow(id);
-        String name = request.name().trim();
-        if (planRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
-            throw new BusinessException("RN-11", "Ya existe un plan con ese nombre");
-        }
-        apply(plan, name, request);
-        return MembershipPlanResponse.from(planRepository.save(plan));
-    }
+    MembershipPlanResponse update(Long id, MembershipPlanRequest request);
 
     /** RN-12: no se elimina un plan que tenga miembros. */
-    @Transactional
-    public void delete(Long id) {
-        MembershipPlan plan = getOrThrow(id);
-        if (memberRepository.existsByMembershipPlanId(id)) {
-            throw new BusinessException("RN-12", "No se puede eliminar el plan porque tiene miembros");
-        }
-        planRepository.delete(plan);
-    }
-
-    private void apply(MembershipPlan plan, String name, MembershipPlanRequest r) {
-        plan.setName(name);
-        plan.setIncludedHoursPerMonth(r.includedHoursPerMonth());
-        plan.setOverageDiscount(r.overageDiscount());
-        plan.setMaxActiveBookings(r.maxActiveBookings());
-    }
-
-    private MembershipPlan getOrThrow(Long id) {
-        return planRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("El plan " + id + " no existe"));
-    }
+    void delete(Long id);
 }
